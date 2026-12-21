@@ -4,7 +4,6 @@ import (
 	"fmt"
 )
 
-type Task_status int
 
 const (
 	MaxTaskID       = 1000
@@ -12,14 +11,28 @@ const (
 )
 
 const (
-	Task_done Task_status = iota
+	Task_done TaskStatus = iota
 	Task_in_progress
 	Task_not_started
 )
 
+type TaskStatus int 
+func (ts TaskStatus) String() string {
+	switch ts {
+	case Task_done:
+		return "\x1b[32mDone\x1b[0m"
+	case Task_in_progress:
+		return "\x1b[33mIn Progress\x1b[0m"
+	case Task_not_started:
+		return "\x1b[31mNot Started\x1b[0m"
+	default:
+		return "Unknown"
+	}
+}
+
 type Task struct {
 	ID       int
-	Status   Task_status
+	Status   TaskStatus
 	TaskName string
 	TaskText string
 }
