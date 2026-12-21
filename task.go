@@ -2,8 +2,8 @@ package main
 
 import (
 	"fmt"
+	"time"
 )
-
 
 const (
 	MaxTaskID       = 1000
@@ -56,6 +56,7 @@ type Task struct {
 	Status   TaskStatus
 	TaskName string
 	TaskText string
+	Due      *time.Time
 }
 
 type TaskStore struct {
@@ -138,7 +139,7 @@ func (ts *TaskStore) clearTasks() {
 	ts.TaskOrder = make([]int, 0)
 }
 
-func newTask(taskName string, taskText string, priority string) (*Task, error) {
+func newTask(taskName string, taskText string, priority string, due *time.Time) (*Task, error) {
 	new_prioroty := Low_priority
 	switch priority {
 	case "low":
@@ -157,6 +158,7 @@ func newTask(taskName string, taskText string, priority string) (*Task, error) {
 		TaskName: taskName,
 		TaskText: taskText,
 		Priority: new_prioroty,
+		Due:      due,
 	}, nil
 }
 

@@ -5,6 +5,7 @@ import (
 	"os"
 	"strconv"
 	"flag"
+	"time"
 )
 
 func main() {
@@ -25,8 +26,11 @@ func main() {
 	case "add":
 		addFlags := flag.NewFlagSet("add", flag.ContinueOnError)
 		var newTaskPriority string
+		var newTaskDue string
 		addFlags.StringVar(&newTaskPriority, "priority", "medium", "Task priority")
-		err := addFlags.Parse(os.Args[2:])
+		addFlags.StringVar(&newTaskDue, "due", "", "Task due date")
+		
+		err = addFlags.Parse(os.Args[2:])
 		if err != nil {
 			println("Error parsing flags:", err.Error())
 			return
@@ -36,8 +40,16 @@ func main() {
 			println("Usage: go run main.go <task_title> add <task description>")
 			return
 		}
-		
-		newTask, err := newTask(addFlags.Args()[0], addFlags.Args()[1], newTaskPriority)
+		var due *time.Time
+		if( ! (newTaskDue == "")){
+			date, err := time.Parse("2006-01-02", newTaskDue)
+			due = &date
+				if err != nil {
+					println("Error parsing due date:", err.Error())
+					return
+				}
+		}
+		newTask, err := newTask(addFlags.Args()[0], addFlags.Args()[1], newTaskPriority, due)
 		if err != nil {
 			println("Error creating task:", err.Error())
 			return
@@ -60,7 +72,12 @@ func main() {
 			}
 			list := taskStore.listTasks()
 			for _, task := range list {
-				fmt.Printf("Task ID: %d, Name: %s, Text: %s, Status: %s, Priority: %s\n", task.ID, task.TaskName, task.TaskText, task.Status, task.Priority)
+				
+				if(task.Due != nil){
+					fmt.Printf("Task ID: %d, Name: %s, Text: %s, Status: %s, Priority: %s, Due: %s\n", task.ID, task.TaskName, task.TaskText, task.Status, task.Priority, task.Due.Format("2006-01-02"))
+				} else {
+					fmt.Printf("Task ID: %d, Name: %s, Text: %s, Status: %s, Priority: %s\n", task.ID, task.TaskName, task.TaskText, task.Status, task.Priority)
+				}
 			}
 
 		}
