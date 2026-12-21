@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"flag"
 )
 
 func main() {
@@ -22,12 +23,26 @@ func main() {
 
 	switch command {
 	case "add":
-		if len(os.Args) != 4 {
+		addFlags := flag.NewFlagSet("add", flag.ContinueOnError)
+		var newTaskPriority string
+		addFlags.StringVar(&newTaskPriority, "priority", "medium", "Task priority")
+		err := addFlags.Parse(os.Args[2:])
+		if err != nil {
+			println("Error parsing flags:", err.Error())
+			return
+		}
+
+		if len(addFlags.Args()) != 2 {
 			println("Usage: go run main.go <task_title> add <task description>")
 			return
 		}
-		newTask := newTask(os.Args[2], os.Args[3])
-		err := taskStore.addTask(newTask)
+		
+		newTask, err := newTask(addFlags.Args()[0], addFlags.Args()[1], newTaskPriority)
+		if err != nil {
+			println("Error creating task:", err.Error())
+			return
+		}
+		err = taskStore.addTask(newTask)
 		if err != nil {
 			println("Error adding task:", err.Error())
 			return
@@ -45,7 +60,7 @@ func main() {
 			}
 			list := taskStore.listTasks()
 			for _, task := range list {
-				fmt.Printf("Task ID: %d, Name: %s, Text: %s, Status: %s\n", task.ID, task.TaskName, task.TaskText, task.Status)
+				fmt.Printf("Task ID: %d, Name: %s, Text: %s, Status: %s, Priority: %s\n", task.ID, task.TaskName, task.TaskText, task.Status, task.Priority)
 			}
 
 		}

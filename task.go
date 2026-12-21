@@ -11,6 +11,26 @@ const (
 )
 
 const (
+	Low_priority Priority = iota
+	Medium_priority
+	High_priority
+)
+
+type Priority int
+func (p Priority) String() string {
+	switch p {
+	case 0:
+		return "\x1b[32mLow\x1b[0m"
+	case 1:
+		return "\x1b[33mMedium\x1b[0m"
+	case 2:
+		return "\x1b[31mHigh\x1b[0m"
+	default:
+		return "Unknown"
+	}
+}
+
+const (
 	Task_done TaskStatus = iota
 	Task_in_progress
 	Task_not_started
@@ -32,6 +52,7 @@ func (ts TaskStatus) String() string {
 
 type Task struct {
 	ID       int
+	Priority Priority
 	Status   TaskStatus
 	TaskName string
 	TaskText string
@@ -117,13 +138,26 @@ func (ts *TaskStore) clearTasks() {
 	ts.TaskOrder = make([]int, 0)
 }
 
-func newTask(taskName string, taskText string) *Task {
+func newTask(taskName string, taskText string, priority string) (*Task, error) {
+	new_prioroty := Low_priority
+	switch priority {
+	case "low":
+		new_prioroty = Low_priority
+	case "medium":
+		new_prioroty = Medium_priority
+	case "high":
+		new_prioroty = High_priority
+	default:
+		return nil, fmt.Errorf("invalid priority: %s", priority)
+	}
+	
 	return &Task{
 		ID:       -1,
 		Status:   Task_not_started,
 		TaskName: taskName,
 		TaskText: taskText,
-	}
+		Priority: new_prioroty,
+	}, nil
 }
 
 func (ts *TaskStore) doneTask(id int) error {
