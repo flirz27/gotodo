@@ -57,3 +57,15 @@ func saveTaskStore(taskStore *TaskStore) error {
 	}
 	return nil
 }
+
+func (ts *TaskStore) filterTasks(status TaskStatus) []*Task {
+	var filtered []*Task
+	originalTasks := ts.listTasks()
+
+	for _, task := range originalTasks {
+		if task.Status == status {
+			filtered = append(filtered, task)
+		}
+	}
+	return filtered
+}

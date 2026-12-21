@@ -66,21 +66,49 @@ func main() {
 		}
 	case "list":
 		{
-			if len(os.Args) != 2 {
+			filter := "all"
+			listFlags := flag.NewFlagSet("list", flag.ContinueOnError)
+			listFlags.StringVar(&filter, "filter", "all", "Task filter")
+
+			err = listFlags.Parse(os.Args[2:])
+			if err != nil {
+				println("Error parsing flags:", err.Error())
+				return
+			}
+
+			if len(listFlags.Args()) != 0 {
 				println("Usage: go run main.go <task_file> list")
 				return
 			}
-			list := taskStore.listTasks()
+			var list []*Task
+			if(filter != "all"){
+
+				var needStatus TaskStatus
+				switch(filter){
+					case "not-started":
+						needStatus = Task_not_started
+					case "in-progress":
+						needStatus = Task_in_progress
+					case "done":
+						needStatus = Task_done
+					default:
+						println("Invalid filter:", filter)
+						return
+				}
+
+				list = taskStore.filterTasks(needStatus)
+			}else{
+				list = taskStore.listTasks()
+				}
 			for _, task := range list {
-				
 				if(task.Due != nil){
 					fmt.Printf("Task ID: %d, Name: %s, Text: %s, Status: %s, Priority: %s, Due: %s\n", task.ID, task.TaskName, task.TaskText, task.Status, task.Priority, task.Due.Format("2006-01-02"))
 				} else {
 					fmt.Printf("Task ID: %d, Name: %s, Text: %s, Status: %s, Priority: %s\n", task.ID, task.TaskName, task.TaskText, task.Status, task.Priority)
 				}
 			}
-
 		}
+			
 	case "done":
 		{
 			if len(os.Args) != 3 {
