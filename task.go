@@ -17,6 +17,7 @@ const (
 )
 
 type Priority int
+
 func (p Priority) String() string {
 	switch p {
 	case 0:
@@ -36,7 +37,8 @@ const (
 	Task_not_started
 )
 
-type TaskStatus int 
+type TaskStatus int
+
 func (ts TaskStatus) String() string {
 	switch ts {
 	case Task_done:
@@ -81,13 +83,13 @@ func (ts *TaskStore) findNextID() int {
 }
 
 func (ts *TaskStore) addTask(task *Task) error {
-	if(task == nil) {
+	if task == nil {
 		return fmt.Errorf("task is nil")
 	}
 	if len(task.TaskText) > MaxTaskTextSize {
 		return fmt.Errorf("task text exceeds maximum size of %d characters", MaxTaskTextSize)
 	}
-	if(task.ID != -1){
+	if task.ID != -1 {
 		return fmt.Errorf("adding same task twice")
 	}
 	nextID := ts.findNextID()
@@ -97,7 +99,7 @@ func (ts *TaskStore) addTask(task *Task) error {
 	ts.TaskOrder = append(ts.TaskOrder, nextID)
 	ts.Tasks[nextID] = task
 	task.ID = nextID
-	
+
 	return nil
 }
 
@@ -139,8 +141,8 @@ func (ts *TaskStore) clearTasks() {
 	ts.TaskOrder = make([]int, 0)
 }
 
-func newTask(taskName string, taskText string, priority string, due *time.Time) (*Task, error) {
-	new_prioroty := Low_priority
+func NewTask(taskName string, taskText string, priority string, due *time.Time) (*Task, error) {
+	var new_prioroty Priority
 	switch priority {
 	case "low":
 		new_prioroty = Low_priority
@@ -151,7 +153,7 @@ func newTask(taskName string, taskText string, priority string, due *time.Time) 
 	default:
 		return nil, fmt.Errorf("invalid priority: %s", priority)
 	}
-	
+
 	return &Task{
 		ID:       -1,
 		Status:   Task_not_started,
@@ -167,10 +169,10 @@ func (ts *TaskStore) doneTask(id int) error {
 	if err != nil {
 		return err
 	}
-	if(t == nil){
+	if t == nil {
 		return fmt.Errorf("cannot done nil task")
 	}
-	if( t.Status == Task_in_progress || t.Status == Task_not_started){
+	if t.Status == Task_in_progress || t.Status == Task_not_started {
 		t.Status = Task_done
 	}
 	return nil

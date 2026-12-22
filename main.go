@@ -1,10 +1,10 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"os"
 	"strconv"
-	"flag"
 	"time"
 )
 
@@ -29,7 +29,7 @@ func main() {
 		var newTaskDue string
 		addFlags.StringVar(&newTaskPriority, "priority", "medium", "Task priority")
 		addFlags.StringVar(&newTaskDue, "due", "", "Task due date")
-		
+
 		err = addFlags.Parse(os.Args[2:])
 		if err != nil {
 			println("Error parsing flags:", err.Error())
@@ -41,15 +41,15 @@ func main() {
 			return
 		}
 		var due *time.Time
-		if( ! (newTaskDue == "")){
+		if newTaskDue != "" {
 			date, err := time.Parse("2006-01-02", newTaskDue)
 			due = &date
-				if err != nil {
-					println("Error parsing due date:", err.Error())
-					return
-				}
+			if err != nil {
+				println("Error parsing due date:", err.Error())
+				return
+			}
 		}
-		newTask, err := newTask(addFlags.Args()[0], addFlags.Args()[1], newTaskPriority, due)
+		newTask, err := NewTask(addFlags.Args()[0], addFlags.Args()[1], newTaskPriority, due)
 		if err != nil {
 			println("Error creating task:", err.Error())
 			return
@@ -81,34 +81,34 @@ func main() {
 				return
 			}
 			var list []*Task
-			if(filter != "all"){
+			if filter != "all" {
 
 				var needStatus TaskStatus
-				switch(filter){
-					case "not-started":
-						needStatus = Task_not_started
-					case "in-progress":
-						needStatus = Task_in_progress
-					case "done":
-						needStatus = Task_done
-					default:
-						println("Invalid filter:", filter)
-						return
+				switch filter {
+				case "not-started":
+					needStatus = Task_not_started
+				case "in-progress":
+					needStatus = Task_in_progress
+				case "done":
+					needStatus = Task_done
+				default:
+					println("Invalid filter:", filter)
+					return
 				}
 
 				list = taskStore.filterTasks(needStatus)
-			}else{
+			} else {
 				list = taskStore.listTasks()
-				}
+			}
 			for _, task := range list {
-				if(task.Due != nil){
+				if task.Due != nil {
 					fmt.Printf("Task ID: %d, Name: %s, Text: %s, Status: %s, Priority: %s, Due: %s\n", task.ID, task.TaskName, task.TaskText, task.Status, task.Priority, task.Due.Format("2006-01-02"))
 				} else {
 					fmt.Printf("Task ID: %d, Name: %s, Text: %s, Status: %s, Priority: %s\n", task.ID, task.TaskName, task.TaskText, task.Status, task.Priority)
 				}
 			}
 		}
-			
+
 	case "done":
 		{
 			if len(os.Args) != 3 {

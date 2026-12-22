@@ -1,8 +1,8 @@
 package main
 
 import (
-	"os"
 	"encoding/json"
+	"os"
 	"path/filepath"
 )
 
@@ -49,7 +49,7 @@ func saveTaskStore(taskStore *TaskStore) error {
 			return err
 		}
 	}
-	
+
 	err = os.WriteFile(pathString, data, 0644)
 	if err != nil {
 		println("Error writing task file:", err.Error())
